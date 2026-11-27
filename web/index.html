@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redes8asir.es · Apache detrás de nginx · Alejandro Padilla</title>
+<style>
+  :root{
+    --granate:#5C1324; --granate2:#8B1E3F; --rosa:#F7EEF1; --rosa2:#E8D3D9;
+    --gris:#555; --fondo:#FBF8F9; --verde:#23A046; --azul:#1F6FEB;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",Carlito,Calibri,system-ui,sans-serif;background:var(--fondo);color:#222;line-height:1.55}
+  header{background:linear-gradient(135deg,var(--granate),var(--granate2));color:#fff;padding:56px 24px 72px;text-align:center}
+  header .centro{font-size:.95rem;letter-spacing:.06em;color:var(--rosa2);text-transform:uppercase}
+  header h1{font-size:clamp(1.9rem,4.5vw,3rem);margin:14px 0 8px;font-weight:700}
+  header p{color:var(--rosa2);font-size:1.1rem}
+  .estado{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+  .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:.9rem}
+  .chip b{color:#fff}
+  main{max-width:1000px;margin:-40px auto 40px;padding:0 20px}
+  .tarjeta{background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(92,19,36,.10);padding:28px;margin-bottom:24px}
+  h2{color:var(--granate);font-size:1.4rem;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--granate2)}
+  .flujo{display:flex;align-items:stretch;gap:8px;justify-content:center;margin:10px 0 6px}
+  .nodo{flex:1 1 0;min-width:0;border:2px solid var(--granate2);border-radius:12px;padding:14px;text-align:center;background:var(--rosa)}
+  .nodo .t{font-weight:700;color:var(--granate)}
+  .nodo .s{font-size:.88rem;color:var(--gris);overflow-wrap:anywhere}
+  .nodo.oculto{border-style:dashed}
+  .flecha{align-self:center;color:var(--granate2);font-size:1.6rem;font-weight:700}
+  @media (max-width:720px){.flujo{flex-direction:column}.flecha{transform:rotate(90deg)}}
+  .nota{font-size:.9rem;color:var(--gris);text-align:center;margin-top:10px}
+  .pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .paso{border-left:5px solid var(--granate2);background:var(--rosa);border-radius:8px;padding:16px}
+  .paso .letra{display:inline-block;background:var(--granate);color:#fff;border-radius:6px;padding:1px 9px;font-weight:700;margin-bottom:6px}
+  .paso h3{color:var(--granate);font-size:1.05rem;margin-bottom:4px}
+  .paso p{font-size:.93rem;color:#333}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--rosa2)}
+  th{background:var(--granate);color:#fff;font-weight:600}
+  tr:nth-child(even) td{background:var(--rosa)}
+  .si{color:var(--verde);font-weight:700}
+  .no{color:var(--granate2);font-weight:700}
+  code{font-family:Consolas,monospace;background:#F3F1F2;padding:1px 6px;border-radius:4px;font-size:.9em}
+  footer{text-align:center;color:var(--gris);font-size:.9rem;padding:24px 16px 40px}
+  footer b{color:var(--granate)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="centro">IES Politécnico Jesús Marín · 2º ASIR</div>
+  <h1>Práctica 12. SRI &amp; SAD, qué bonita unión</h1>
+  <p>Servidor web Apache on-premise publicado con nginx como proxy inverso y certificado Let's Encrypt</p>
+  <div class="estado">
+    <span class="chip">Conexión: <b id="proto">…</b></span>
+    <span class="chip">Dominio: <b id="host">…</b></span>
+    <span class="chip">Servidor: <b>moria (VPS Debian 13)</b></span>
+  </div>
+</header>
+
+<main>
+
+  <section class="tarjeta">
+    <h2>Cómo llega tu petición hasta esta página</h2>
+    <div class="flujo">
+      <div class="nodo"><div class="t">Tu navegador</div><div class="s">https://redes8asir.es</div></div>
+      <div class="flecha">→</div>
+      <div class="nodo"><div class="t">DNS</div><div class="s">Registro A → servidor</div></div>
+      <div class="flecha">→</div>
+      <div class="nodo"><div class="t">nginx</div><div class="s">Proxy inverso · TLS · redirección 301</div></div>
+      <div class="flecha">→</div>
+      <div class="nodo oculto"><div class="t">Apache</div><div class="s">Solo accesible desde el propio servidor</div></div>
+    </div>
+    <p class="nota">El usuario nunca ve puertos en la URL: nginx recibe la conexión cifrada y la reenvía a Apache por la red local del servidor.</p>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Lo que se ha hecho en el ejercicio 3</h2>
+    <div class="pasos">
+      <div class="paso"><span class="letra">a</span><h3>Apache on-premise</h3><p>Instalación de <code>apache2</code> en un puerto distinto del 80, con su propio sitio virtual <code>redes8asir.es.conf</code>.</p></div>
+      <div class="paso"><span class="letra">b·c</span><h3>Nombre de dominio</h3><p>Registro A del dominio <code>redes8asir.es</code> y prueba de acceso por nombre y puerto.</p></div>
+      <div class="paso"><span class="letra">d</span><h3>Proxy inverso nginx</h3><p>nginx recibe las peticiones y las reenvía a Apache, que deja de verse desde fuera.</p></div>
+      <div class="paso"><span class="letra">e·g</span><h3>Certificado y solo HTTPS</h3><p>Certbot con Let's Encrypt en nginx, renovación automática y redirección de todo el HTTP a HTTPS.</p></div>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>On-premise frente a contenedores</h2>
+    <table>
+      <tr><th>Tarea</th><th>On-premise (este servidor)</th><th>Docker + proxy automático</th></tr>
+      <tr><td>Desplegar un servicio nuevo</td><td class="no">Instalar paquetes y configurar a mano</td><td class="si">Un <code>docker compose up -d</code></td></tr>
+      <tr><td>Publicarlo con nombre</td><td class="no">Un bloque <code>server</code> por servicio</td><td class="si">El proxy lo detecta solo</td></tr>
+      <tr><td>Certificado SSL</td><td class="no">Certbot por cada dominio</td><td class="si">Se pide y renueva automáticamente</td></tr>
+      <tr><td>Aislamiento entre servicios</td><td class="no">Comparten sistema y librerías</td><td class="si">Cada uno en su contenedor</td></tr>
+      <tr><td>Llevarlo a otro servidor</td><td class="no">Repetir toda la instalación</td><td class="si">Copiar el compose y los volúmenes</td></tr>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <b>Alejandro Padilla Acedo</b> · 2º ASIR · Curso 2026/2027<br>
+  Servido por Apache 2.4 detrás de nginx · Certificado de Let's Encrypt
+</footer>
+
+<script>
+  var https = location.protocol === "https:";
+  document.getElementById("proto").textContent = https ? "HTTPS 🔒" : "HTTP (sin cifrar)";
+  document.getElementById("host").textContent = location.host;
+</script>
+</body>
+</html>
