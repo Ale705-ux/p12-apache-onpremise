@@ -15,7 +15,8 @@ Este manual explica cómo se ha desplegado Apache "a la manera tradicional" en u
 9. [Paso 7: apagar la parte on-premise (ejercicio 5)](#9-paso-7-apagar-la-parte-on-premise-ejercicio-5)
 10. [Situación actual: Apache publicado por Nginx Proxy Manager](#10-situación-actual-apache-publicado-por-nginx-proxy-manager)
 11. [Aplicar cambios sin reiniciar: reload y restart](#11-aplicar-cambios-sin-reiniciar-reload-y-restart)
-12. [Comprobaciones y problemas habituales](#12-comprobaciones-y-problemas-habituales)
+12. [Comprobaciones](#12-comprobaciones)
+13. [⚠️ Avisos: errores habituales](#13-️-avisos-errores-habituales)
 
 ---
 
@@ -222,7 +223,7 @@ apache2ctl -S               # ver qué sitios hay cargados
 | Si hay un error en la configuración | Sigue funcionando con la anterior | No arranca y la web se cae |
 | Cuándo usarlo | Cambios en sitios, VirtualHosts, `.conf` | Cambios de módulos (`a2enmod`) o de puertos (`Listen`) |
 
-## 12. Comprobaciones y problemas habituales
+## 12. Comprobaciones
 
 | Comprobación | Comando |
 |---|---|
@@ -233,13 +234,34 @@ apache2ctl -S               # ver qué sitios hay cargados
 | La web por fuera | `curl -sI https://redes8asir.es` |
 | Estado del certificado | `certbot certificates` |
 
-| Problema | Causa y solución |
-|---|---|
-| `502 Bad Gateway` en la web | Apache está parado o no escucha donde dice `proxy_pass`. Comprobar con `systemctl status apache2` y `ss -tulpn`. |
-| `502` al mover ficheros en el WebDAV | Falta la línea `RequestHeader edit Destination` del VirtualHost. |
-| `413 Request Entity Too Large` al subir a la cripta | Falta `client_max_body_size` en `crypta.conf`. |
-| Certbot falla al validar | El registro DNS no apunta al VPS, o el 80 está cerrado en el firewall. |
-| nginx no arranca: `Address already in use` | Otro programa (por ejemplo NPM en Docker) ya usa el 80 o el 443. |
+## 13. ⚠️ Avisos: errores habituales
+
+Esta sección reúne, aparte del manual, los errores más habituales de este despliegue. Cada aviso dice qué se ve, por qué pasa y cómo se soluciona, para reconocerlo rápido si vuelve a salir.
+
+> [!WARNING]
+> **`502 Bad Gateway` en la web**
+>
+> **Causa y solución:** Apache está parado o no escucha donde dice `proxy_pass`. Comprobar con `systemctl status apache2` y `ss -tulpn`.
+
+> [!WARNING]
+> **`502` al mover ficheros en el WebDAV**
+>
+> **Causa y solución:** Falta la línea `RequestHeader edit Destination` del VirtualHost.
+
+> [!WARNING]
+> **`413 Request Entity Too Large` al subir a la cripta**
+>
+> **Causa y solución:** Falta `client_max_body_size` en `crypta.conf`.
+
+> [!WARNING]
+> **Certbot falla al validar**
+>
+> **Causa y solución:** El registro DNS no apunta al VPS, o el 80 está cerrado en el firewall.
+
+> [!WARNING]
+> **nginx no arranca: `Address already in use`**
+>
+> **Causa y solución:** Otro programa (por ejemplo NPM en Docker) ya usa el 80 o el 443.
 
 ---
 
