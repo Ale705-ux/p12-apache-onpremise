@@ -1,12 +1,18 @@
 # p12-apache-onpremise · Apache tradicional con HTTPS y WebDAV
 
+> **Dominios actualizados (noviembre de 2026).** Este despliegue se hizo con los dominios de la práctica, que son los que aparecen en los ficheros y en el manual. Ahora está publicado en el dominio de mi empresa, **ereborsystems.com** (Erebor Systems):
+>
+> - `redes8asir.es` (web) → https://apache.ereborsystems.com
+> - `redes8asir.es/crypta` (WebDAV) → https://crypta.apache.ereborsystems.com
+
+
 Despliegue **on-premise** (instalado directamente en el sistema, sin contenedores) de un servidor web **Apache** en un VPS Debian 13. Es la primera parte de la Práctica 12 de 2º ASIR (*SRI & SAD, qué bonita unión*), ejercicios 3, 4 y 5:
 
 - **Ejercicio 3:** Apache sirve la web solo en local (`127.0.0.1:8888`), y **nginx** la publica hacia fuera como proxy inverso, con certificado de **Let's Encrypt** obtenido con **Certbot**.
-- **Ejercicio 4:** una "cripta" **WebDAV** con usuario y contraseña en `https://redes8asir.es/crypta`.
+- **Ejercicio 4:** una "cripta" **WebDAV** con usuario y contraseña (en la práctica, `https://redes8asir.es/crypta`; ahora, `https://crypta.apache.ereborsystems.com`).
 - **Ejercicio 5:** comprobación de puertos y apagado ordenado de la parte on-premise para dejar sitio a Docker.
 
-**Web:** https://redes8asir.es · **Manual paso a paso:** [MANUAL.md](MANUAL.md)
+**Web:** https://apache.ereborsystems.com · **Cripta:** https://crypta.apache.ereborsystems.com · **Manual paso a paso:** [MANUAL.md](MANUAL.md)
 
 ## Estructura
 

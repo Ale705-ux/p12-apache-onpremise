@@ -1,5 +1,11 @@
 # Manual de despliegue · Apache on-premise con nginx, HTTPS y WebDAV
 
+> **Dominios actualizados (noviembre de 2026).** Este despliegue se hizo con los dominios de la práctica, que son los que aparecen en los ficheros y en el manual. Ahora está publicado en el dominio de mi empresa, **ereborsystems.com** (Erebor Systems):
+>
+> - `redes8asir.es` (web) → https://apache.ereborsystems.com
+> - `redes8asir.es/crypta` (WebDAV) → https://crypta.apache.ereborsystems.com
+
+
 Este manual explica cómo se ha desplegado Apache "a la manera tradicional" en un VPS: instalado en el propio sistema, sin Docker. Cada paso dice **qué** se hace y **por qué**, y cada fichero del repositorio se explica línea a línea. Se puede seguir desde cero con un servidor Debian recién instalado.
 
 **Índice**
